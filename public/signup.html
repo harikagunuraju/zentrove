@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign Up - PO Tracking System</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="auth-container">
+        <div class="auth-card">
+            <div class="auth-header">
+                <h1>Create Account</h1>
+                <p>Join your organization or create a new one</p>
+            </div>
+
+            <div id="alert-container"></div>
+
+            <form id="signup-form">
+                <div class="form-group">
+                    <label>Organization</label>
+                    <div class="radio-group">
+                        <div class="radio-option">
+                            <input type="radio" id="signup-new" name="signupType" value="new" checked>
+                            <label for="signup-new">Create New</label>
+                        </div>
+                        <div class="radio-option">
+                            <input type="radio" id="signup-join" name="signupType" value="join">
+                            <label for="signup-join">Join Existing</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group" id="org-name-group">
+                    <label for="orgName">Organization Name</label>
+                    <input type="text" id="orgName" name="orgName" placeholder="Enter organization name">
+                </div>
+
+                <div class="form-group hidden" id="org-id-group">
+                    <label for="orgId">Organization ID</label>
+                    <input type="text" id="orgId" name="orgId" placeholder="Enter organization ID">
+                </div>
+
+                <div class="form-group">
+                    <label for="fullName">Full Name</label>
+                    <input type="text" id="fullName" name="fullName" required placeholder="Enter your full name">
+                </div>
+
+                <div class="form-group">
+                    <label for="email">Email Address</label>
+                    <input type="email" id="email" name="email" required placeholder="Enter your email">
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" name="password" required placeholder="Create a password (min 6 characters)" minlength="6">
+                </div>
+
+                <div class="form-group">
+                    <label for="role">Role</label>
+                    <select id="role" name="role" required>
+                        <option value="">Select your role</option>
+                        <option value="Logistics">Logistics</option>
+                        <option value="Management">Management</option>
+                        <option value="Finance">Finance</option>
+                        <option value="Head of Store">Head of Store</option>
+                        <option value="Admin">Admin</option>
+                    </select>
+                </div>
+
+                <button type="submit" class="btn btn-primary">Create Account</button>
+            </form>
+
+            <div class="auth-footer">
+                Already have an account? <a href="/">Sign in</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const signupForm = document.getElementById('signup-form');
+        const alertContainer = document.getElementById('alert-container');
+        const signupTypeRadios = document.querySelectorAll('input[name="signupType"]');
+        const orgNameGroup = document.getElementById('org-name-group');
+        const orgIdGroup = document.getElementById('org-id-group');
+        const orgNameInput = document.getElementById('orgName');
+        const orgIdInput = document.getElementById('orgId');
+
+        function showAlert(message, type = 'error') {
+            alertContainer.innerHTML = `
+                <div class="alert alert-${type}">
+                    ${message}
+                </div>
+            `;
+        }
+
+        // Toggle between new org and join org
+        signupTypeRadios.forEach(radio => {
+            radio.addEventListener('change', (e) => {
+                if (e.target.value === 'new') {
+                    orgNameGroup.classList.remove('hidden');
+                    orgIdGroup.classList.add('hidden');
+                    orgNameInput.required = true;
+                    orgIdInput.required = false;
+                } else {
+                    orgNameGroup.classList.add('hidden');
+                    orgIdGroup.classList.remove('hidden');
+                    orgNameInput.required = false;
+                    orgIdInput.required = true;
+                }
+            });
+        });
+
+        signupForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const signupType = document.querySelector('input[name="signupType"]:checked').value;
+            const fullName = document.getElementById('fullName').value;
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const role = document.getElementById('role').value;
+
+            const payload = {
+                fullName,
+                email,
+                password,
+                role,
+                signupType
+            };
+
+            if (signupType === 'new') {
+                payload.orgName = document.getElementById('orgName').value;
+            } else {
+                payload.orgId = document.getElementById('orgId').value;
+            }
+
+            try {
+                const response = await fetch('/api/auth/signup', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(payload)
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    showAlert(`Account created successfully! ${signupType === 'new' ? 'Your Organization ID: ' + data.orgId : ''} Redirecting to login...`, 'success');
+                    setTimeout(() => {
+                        window.location.href = '/';
+                    }, 3000);
+                } else {
+                    showAlert(data.message || 'Signup failed. Please try again.');
+                }
+            } catch (error) {
+                showAlert('Network error. Please check your connection.');
+            }
+        });
+    </script>
+</body>
+</html>
