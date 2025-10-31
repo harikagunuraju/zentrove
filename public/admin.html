@@ -4,6 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>User Management - PO Tracking System</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -16,12 +19,21 @@
             </div>
             <nav class="sidebar-nav">
                 <a href="/dashboard" class="nav-item">
-                    <span class="nav-icon">📊</span>
-                    Dashboard
+                    <span class="nav-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" role="presentation" focusable="false" fill="none" stroke="currentColor">
+                            <path d="M5 20V11.5M12 20V4M19 20v-7.5" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </span>
+                    <span class="nav-label">Dashboard</span>
                 </a>
                 <a href="/admin" class="nav-item active">
-                    <span class="nav-icon">👥</span>
-                    User Management
+                    <span class="nav-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" role="presentation" focusable="false" fill="none" stroke="currentColor">
+                            <path d="M8 11a4 4 0 1 1 8 0 4 4 0 0 1-8 0Z" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                            <path d="M5.5 20a6.5 6.5 0 0 1 13 0" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </span>
+                    <span class="nav-label">User Management</span>
                 </a>
             </nav>
         </aside>
@@ -32,6 +44,7 @@
             <header class="top-header">
                 <div class="header-title">
                     <h1>User Management</h1>
+                    <p class="header-subtitle">Maintain access clarity and compliance across your organization.</p>
                 </div>
                 <div class="header-actions">
                     <div class="user-info">
@@ -51,9 +64,9 @@
 
                 <div class="table-container">
                     <div class="table-header">
-                        <h2>Organization Users</h2>
-                        <div style="font-size: 14px; color: var(--gray-600);">
-                            Manage roles and permissions for users in your organization
+                        <div class="table-heading">
+                            <h2>Organization Users</h2>
+                            <p class="table-caption">Manage roles, permissions, and activation status with precision.</p>
                         </div>
                     </div>
                     <div class="table-wrapper">
@@ -91,9 +104,9 @@
                     <label>New Role</label>
                     <select id="new-role">
                         <option value="Logistics">Logistics</option>
-                        <option value="Management">Management</option>
+                        <option value="Head of Department">Head of Department</option>
                         <option value="Finance">Finance</option>
-                        <option value="Head of Store">Head of Store</option>
+                        <option value="Stores">Stores</option>
                         <option value="Admin">Admin</option>
                     </select>
                 </div>

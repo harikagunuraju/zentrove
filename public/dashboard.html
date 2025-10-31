@@ -4,6 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Dashboard - PO Tracking System</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -16,16 +19,30 @@
             </div>
             <nav class="sidebar-nav">
                 <a href="/dashboard" class="nav-item active">
-                    <span class="nav-icon">📊</span>
-                    Dashboard
+                    <span class="nav-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" role="presentation" focusable="false" fill="none" stroke="currentColor">
+                            <path d="M5 20V11.5M12 20V4M19 20v-7.5" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </span>
+                    <span class="nav-label">Dashboard</span>
                 </a>
                 <a href="/create-po" class="nav-item" id="create-po-link" style="display: none;">
-                    <span class="nav-icon">➕</span>
-                    Create PO
+                    <span class="nav-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" role="presentation" focusable="false" fill="none" stroke="currentColor">
+                            <circle cx="12" cy="12" r="7.5" stroke-width="1.6"/>
+                            <path d="M12 9v6m-3-3h6" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </span>
+                    <span class="nav-label">Create PO</span>
                 </a>
                 <a href="/admin" class="nav-item" id="admin-link" style="display: none;">
-                    <span class="nav-icon">👥</span>
-                    User Management
+                    <span class="nav-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" role="presentation" focusable="false" fill="none" stroke="currentColor">
+                            <path d="M8 11a4 4 0 1 1 8 0 4 4 0 0 1-8 0Z" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                            <path d="M5.5 20a6.5 6.5 0 0 1 13 0" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </span>
+                    <span class="nav-label">User Management</span>
                 </a>
             </nav>
         </aside>
@@ -36,6 +53,7 @@
             <header class="top-header">
                 <div class="header-title">
                     <h1>Dashboard</h1>
+                    <p class="header-subtitle">Spend intelligence and approvals at a glance.</p>
                 </div>
                 <div class="header-actions">
                     <div class="user-info">
@@ -53,6 +71,17 @@
             <div class="content-wrapper">
                 <div id="alert-container"></div>
 
+                <section class="welcome-banner">
+                    <div class="welcome-text">
+                        <h2 id="welcome-heading">Welcome back</h2>
+                        <p>Use the live insights below to keep spend disciplined and predictable.</p>
+                    </div>
+                    <div class="welcome-meta">
+                        <span class="meta-chip" id="welcome-role"></span>
+                        <span class="meta-chip" id="welcome-date"></span>
+                    </div>
+                </section>
+
                 <!-- Stats Cards -->
                 <div class="stats-grid" id="stats-grid">
                     <!-- Stats will be loaded dynamically -->
@@ -61,7 +90,10 @@
                 <!-- Purchase Orders Table -->
                 <div class="table-container">
                     <div class="table-header">
-                        <h2>Purchase Orders</h2>
+                        <div class="table-heading">
+                            <h2>Purchase Orders</h2>
+                            <p class="table-caption">Stay ahead of commitments and vendor performance.</p>
+                        </div>
                         <button class="btn btn-sm btn-primary" onclick="window.location.href='/create-po'" id="create-po-btn" style="display: none;">
                             Create New PO
                         </button>
@@ -72,7 +104,7 @@
                                 <tr>
                                     <th>PO Number</th>
                                     <th>Vendor</th>
-                                    <th>Amount</th>
+                                    <th>Amount (₹)</th>
                                     <th>Status</th>
                                     <th id="payment-status-header" style="display: none;">Payment</th>
                                     <th id="delivery-status-header" style="display: none;">Delivery</th>
@@ -106,7 +138,7 @@
         </div>
     </div>
 
-    <!-- Review PO Modal (Management) -->
+    <!-- Review PO Modal (Head of Department) -->
     <div class="modal" id="review-modal">
         <div class="modal-content">
             <div class="modal-header">
@@ -162,7 +194,7 @@
         </div>
     </div>
 
-    <!-- Delivery Update Modal (Head of Store) -->
+    <!-- Delivery Update Modal (Stores) -->
     <div class="modal" id="delivery-modal">
         <div class="modal-content">
             <div class="modal-header">

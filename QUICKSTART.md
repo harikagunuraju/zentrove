@@ -62,9 +62,9 @@ Navigate to: `http://localhost:3000`
 
 **Demo Credentials** (password: `password123`)
 - **Logistics**: logistics@demo.com
-- **Management**: management@demo.com
+- **Head of Department**: management@demo.com
 - **Finance**: finance@demo.com
-- **Head of Store**: store@demo.com
+- **Stores**: store@demo.com
 - **Admin**: admin@demo.com
 
 **Organization ID**: `ORG-DEMO-001`
@@ -86,8 +86,8 @@ Navigate to: `http://localhost:3000`
 - Add vendor and items
 - Submit
 
-### 2. Management Reviews
-- Login as Management user
+### 2. Head of Department Reviews
+- Login as Head of Department user
 - View pending POs
 - Click "Review"
 - Approve, Reject, or Hold
@@ -98,8 +98,8 @@ Navigate to: `http://localhost:3000`
 - Click "Payment"
 - Update payment status
 
-### 4. Store Updates Delivery
-- Login as Head of Store user
+### 4. Stores Updates Delivery
+- Login as Stores user
 - View approved POs
 - Click "Delivery"
 - Update delivery status

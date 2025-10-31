@@ -129,12 +129,12 @@ router.get('/', requireAuth, async (req, res) => {
             // Finance can only see approved POs
             query += ' AND po.status = ?';
             params.push('Approved');
-        } else if (role === 'Head of Store') {
-            // Head of Store can only see approved POs
+        } else if (role === 'Stores') {
+            // Stores role can only see approved POs
             query += ' AND po.status = ?';
             params.push('Approved');
         }
-        // Management and Admin can see all POs
+        // Head of Department and Admin can see all POs
 
         query += ' ORDER BY po.created_at DESC';
 
@@ -193,7 +193,7 @@ router.get('/:id', requireAuth, async (req, res) => {
             });
         }
 
-        if ((role === 'Finance' || role === 'Head of Store') && po.status !== 'Approved') {
+        if ((role === 'Finance' || role === 'Stores') && po.status !== 'Approved') {
             return res.status(403).json({ 
                 error: 'Forbidden',
                 message: 'You can only view approved purchase orders' 
@@ -221,8 +221,8 @@ router.get('/:id', requireAuth, async (req, res) => {
     }
 });
 
-// Review PO - Approve/Reject/Hold (Management only)
-router.patch('/:id/review', requireAuth, requireRole('Management'), async (req, res) => {
+// Review PO - Approve/Reject/Hold (Head of Department only)
+router.patch('/:id/review', requireAuth, requireRole('Head of Department'), async (req, res) => {
     try {
         const poId = req.params.id;
         const { status, notes } = req.body;
@@ -353,8 +353,8 @@ router.patch('/:id/payment', requireAuth, requireRole('Finance'), async (req, re
     }
 });
 
-// Update delivery status (Head of Store only)
-router.patch('/:id/delivery', requireAuth, requireRole('Head of Store'), async (req, res) => {
+// Update delivery status (Stores role only)
+router.patch('/:id/delivery', requireAuth, requireRole('Stores'), async (req, res) => {
     try {
         const poId = req.params.id;
         const { deliveryStatus, notes } = req.body;

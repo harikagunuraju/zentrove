@@ -83,7 +83,7 @@ po-tracking-system/
 - [x] View delivery status on approved POs
 - [x] Dashboard with personal statistics
 
-#### Management Role
+#### Head of Department Role
 - [x] View all organization POs
 - [x] Review pending POs
 - [x] Approve/Reject/Hold POs
@@ -98,7 +98,7 @@ po-tracking-system/
 - [x] Add payment notes
 - [x] Payment-focused dashboard
 
-#### Head of Store Role
+#### Stores Role
 - [x] View approved POs only
 - [x] Update delivery status
 - [x] Track: Not Delivered/Partially Delivered/Delivered
@@ -131,7 +131,7 @@ po-tracking-system/
 ```
 ✅ Logistics creates PO (status: Pending)
     ↓
-✅ Management reviews PO
+✅ Head of Department reviews PO
     ├── Approved → moves to Finance
     ├── Rejected → end
     └── On Hold → paused
@@ -141,7 +141,7 @@ po-tracking-system/
     ├── Pending
     └── Paid
     ↓
-✅ Head of Store updates delivery (only approved POs)
+✅ Stores updates delivery (only approved POs)
     ├── Not Delivered
     ├── Partially Delivered
     └── Delivered (complete)

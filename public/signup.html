@@ -4,14 +4,29 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Sign Up - PO Tracking System</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="styles.css">
 </head>
-<body>
+<body class="auth-body">
     <div class="auth-container">
-        <div class="auth-card">
+        <section class="auth-brand-panel">
+            <div class="auth-brand-content">
+                <span class="auth-badge">Enterprise Procurement</span>
+                <h1>Launch a resilient purchasing hub</h1>
+                <p class="auth-tagline">Unify requisitions, approvals, and supplier delivery into one beautifully organized platform.</p>
+            </div>
+            <ul class="auth-highlights">
+                <li>Tenant-level data isolation for every organization</li>
+                <li>Role-specific journeys that mirror your governance</li>
+                <li>Insightful dashboards ready from day one</li>
+            </ul>
+        </section>
+        <section class="auth-card">
             <div class="auth-header">
                 <h1>Create Account</h1>
-                <p>Join your organization or create a new one</p>
+                <p class="auth-subtitle">Set up a high-confidence workspace for your procurement team.</p>
             </div>
 
             <div id="alert-container"></div>
@@ -33,22 +48,22 @@
 
                 <div class="form-group" id="org-name-group">
                     <label for="orgName">Organization Name</label>
-                    <input type="text" id="orgName" name="orgName" placeholder="Enter organization name">
+                    <input type="text" id="orgName" name="orgName" placeholder="e.g. Meridian Manufacturing">
                 </div>
 
                 <div class="form-group hidden" id="org-id-group">
                     <label for="orgId">Organization ID</label>
-                    <input type="text" id="orgId" name="orgId" placeholder="Enter organization ID">
+                    <input type="text" id="orgId" name="orgId" placeholder="Enter your issued organization ID">
                 </div>
 
                 <div class="form-group">
                     <label for="fullName">Full Name</label>
-                    <input type="text" id="fullName" name="fullName" required placeholder="Enter your full name">
+                    <input type="text" id="fullName" name="fullName" required placeholder="Your full name">
                 </div>
 
                 <div class="form-group">
                     <label for="email">Email Address</label>
-                    <input type="email" id="email" name="email" required placeholder="Enter your email">
+                    <input type="email" id="email" name="email" required placeholder="name@company.com">
                 </div>
 
                 <div class="form-group">
@@ -61,9 +76,9 @@
                     <select id="role" name="role" required>
                         <option value="">Select your role</option>
                         <option value="Logistics">Logistics</option>
-                        <option value="Management">Management</option>
+                        <option value="Head of Department">Head of Department</option>
                         <option value="Finance">Finance</option>
-                        <option value="Head of Store">Head of Store</option>
+                        <option value="Stores">Stores</option>
                         <option value="Admin">Admin</option>
                     </select>
                 </div>
@@ -74,7 +89,7 @@
             <div class="auth-footer">
                 Already have an account? <a href="/">Sign in</a>
             </div>
-        </div>
+        </section>
     </div>
 
     <script>

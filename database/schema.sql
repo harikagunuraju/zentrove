@@ -26,7 +26,7 @@ CREATE TABLE users (
     email VARCHAR(255) NOT NULL,
     password_hash VARCHAR(255) NOT NULL,
     full_name VARCHAR(255) NOT NULL,
-    role ENUM('Logistics', 'Management', 'Finance', 'Head of Store', 'Admin') NOT NULL,
+    role ENUM('Logistics', 'Head of Department', 'Finance', 'Stores', 'Admin') NOT NULL,
     is_active BOOLEAN DEFAULT TRUE,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
@@ -125,7 +125,7 @@ INSERT INTO organizations (org_id, name) VALUES ('ORG-DEMO-001', 'Demo Corporati
 -- You should change these passwords in production
 INSERT INTO users (org_id, email, password_hash, full_name, role) VALUES
 ('ORG-DEMO-001', 'logistics@demo.com', '$2b$10$rBV2IQ6wVpqKJZ5kxz7KxOYJZ9Kx5XZQqXMZqZ3Z8Z9Z0Z1Z2Z3Z4', 'John Logistics', 'Logistics'),
-('ORG-DEMO-001', 'management@demo.com', '$2b$10$rBV2IQ6wVpqKJZ5kxz7KxOYJZ9Kx5XZQqXMZqZ3Z8Z9Z0Z1Z2Z3Z4', 'Sarah Manager', 'Management'),
+('ORG-DEMO-001', 'management@demo.com', '$2b$10$rBV2IQ6wVpqKJZ5kxz7KxOYJZ9Kx5XZQqXMZqZ3Z8Z9Z0Z1Z2Z3Z4', 'Sarah Manager', 'Head of Department'),
 ('ORG-DEMO-001', 'finance@demo.com', '$2b$10$rBV2IQ6wVpqKJZ5kxz7KxOYJZ9Kx5XZQqXMZqZ3Z8Z9Z0Z1Z2Z3Z4', 'Mike Finance', 'Finance'),
-('ORG-DEMO-001', 'store@demo.com', '$2b$10$rBV2IQ6wVpqKJZ5kxz7KxOYJZ9Kx5XZQqXMZqZ3Z8Z9Z0Z1Z2Z3Z4', 'Lisa Store', 'Head of Store'),
+('ORG-DEMO-001', 'store@demo.com', '$2b$10$rBV2IQ6wVpqKJZ5kxz7KxOYJZ9Kx5XZQqXMZqZ3Z8Z9Z0Z1Z2Z3Z4', 'Lisa Store', 'Stores'),
 ('ORG-DEMO-001', 'admin@demo.com', '$2b$10$rBV2IQ6wVpqKJZ5kxz7KxOYJZ9Kx5XZQqXMZqZ3Z8Z9Z0Z1Z2Z3Z4', 'Admin User', 'Admin');
