@@ -26,7 +26,7 @@ router.post('/signup', async (req, res) => {
         } = req.body;
 
         // Validation
-        if (!email || !password || !fullName || !role || !signupType) {
+        if (!email || !password || !fullName || !signupType) {
             return res.status(400).json({ 
                 error: 'Missing required fields',
                 message: 'Please provide all required information' 
@@ -35,12 +35,8 @@ router.post('/signup', async (req, res) => {
 
         // Validate role
         const validRoles = ['Logistics', 'Head of Department', 'Finance', 'Stores', 'Admin'];
-        if (!validRoles.includes(role)) {
-            return res.status(400).json({ 
-                error: 'Invalid role',
-                message: 'Please select a valid role' 
-            });
-        }
+
+        let roleToAssign = role;
 
         let orgId = existingOrgId;
 
@@ -55,12 +51,29 @@ router.post('/signup', async (req, res) => {
 
             orgId = generateOrgId();
 
+            // Force creator to be an Admin
+            roleToAssign = 'Admin';
+
             // Create organization
             await db.query(
                 'INSERT INTO organizations (org_id, name) VALUES (?, ?)',
                 [orgId, orgName]
             );
         } else if (signupType === 'join') {
+            if (!role) {
+                return res.status(400).json({ 
+                    error: 'Role required',
+                    message: 'Please select your role when joining an organization' 
+                });
+            }
+
+            if (!validRoles.includes(role)) {
+                return res.status(400).json({ 
+                    error: 'Invalid role',
+                    message: 'Please select a valid role' 
+                });
+            }
+
             // Verify organization exists
             const [orgs] = await db.query(
                 'SELECT id FROM organizations WHERE org_id = ?',
@@ -99,13 +112,13 @@ router.post('/signup', async (req, res) => {
         // Create user
         const [result] = await db.query(
             'INSERT INTO users (org_id, email, password_hash, full_name, role) VALUES (?, ?, ?, ?, ?)',
-            [orgId, email, passwordHash, fullName, role]
+            [orgId, email, passwordHash, fullName, roleToAssign]
         );
 
         // Log the signup
         await db.query(
             'INSERT INTO audit_logs (org_id, user_id, action, entity_type, entity_id, details) VALUES (?, ?, ?, ?, ?, ?)',
-            [orgId, result.insertId, 'USER_SIGNUP', 'user', result.insertId, JSON.stringify({ email, role })]
+            [orgId, result.insertId, 'USER_SIGNUP', 'user', result.insertId, JSON.stringify({ email, role: roleToAssign })]
         );
 
         res.status(201).json({ 
