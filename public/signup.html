@@ -100,6 +100,39 @@
         const orgIdGroup = document.getElementById('org-id-group');
         const orgNameInput = document.getElementById('orgName');
         const orgIdInput = document.getElementById('orgId');
+        const roleSelect = document.getElementById('role');
+        const allRoleOptions = Array.from(roleSelect.options).map(option => ({
+            value: option.value,
+            text: option.textContent,
+            disabled: option.disabled
+        }));
+
+        function configureRoleOptions(signupType) {
+            roleSelect.innerHTML = '';
+
+            if (signupType === 'new') {
+                const adminOption = allRoleOptions.find(option => option.value === 'Admin');
+                if (adminOption) {
+                    const option = document.createElement('option');
+                    option.value = adminOption.value;
+                    option.textContent = adminOption.text;
+                    option.selected = true;
+                    roleSelect.appendChild(option);
+                }
+            } else {
+                allRoleOptions.forEach(optionData => {
+                    const option = document.createElement('option');
+                    option.value = optionData.value;
+                    option.textContent = optionData.text;
+                    if (optionData.disabled) {
+                        option.disabled = true;
+                    }
+                    roleSelect.appendChild(option);
+                });
+
+                roleSelect.value = '';
+            }
+        }
 
         function showAlert(message, type = 'error') {
             alertContainer.innerHTML = `
@@ -123,8 +156,12 @@
                     orgNameInput.required = false;
                     orgIdInput.required = true;
                 }
+
+                configureRoleOptions(e.target.value);
             });
         });
+
+        configureRoleOptions(document.querySelector('input[name="signupType"]:checked').value);
 
         signupForm.addEventListener('submit', async (e) => {
             e.preventDefault();
