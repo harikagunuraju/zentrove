@@ -120,15 +120,17 @@
                     roleSelect.appendChild(option);
                 }
             } else {
-                allRoleOptions.forEach(optionData => {
-                    const option = document.createElement('option');
-                    option.value = optionData.value;
-                    option.textContent = optionData.text;
-                    if (optionData.disabled) {
-                        option.disabled = true;
-                    }
-                    roleSelect.appendChild(option);
-                });
+                allRoleOptions
+                    .filter(optionData => optionData.value !== 'Admin')
+                    .forEach(optionData => {
+                        const option = document.createElement('option');
+                        option.value = optionData.value;
+                        option.textContent = optionData.text;
+                        if (optionData.disabled) {
+                            option.disabled = true;
+                        }
+                        roleSelect.appendChild(option);
+                    });
 
                 roleSelect.value = '';
             }

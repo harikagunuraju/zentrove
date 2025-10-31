@@ -33,9 +33,6 @@ router.post('/signup', async (req, res) => {
             });
         }
 
-        // Validate role
-        const validRoles = ['Logistics', 'Head of Department', 'Finance', 'Stores', 'Admin'];
-
         let roleToAssign = role;
 
         let orgId = existingOrgId;
@@ -67,10 +64,12 @@ router.post('/signup', async (req, res) => {
                 });
             }
 
-            if (!validRoles.includes(role)) {
+            const joinableRoles = ['Logistics', 'Head of Department', 'Finance', 'Stores'];
+
+            if (!joinableRoles.includes(role)) {
                 return res.status(400).json({ 
                     error: 'Invalid role',
-                    message: 'Please select a valid role' 
+                    message: 'Please select a valid role for joining an organization' 
                 });
             }
 
