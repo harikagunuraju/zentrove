@@ -292,10 +292,10 @@ router.patch('/:id/payment', requireAuth, requireRole('Finance'), async (req, re
         const userId = req.session.userId;
 
         // Validate payment status
-        if (!['Not Paid', 'Pending', 'Paid'].includes(paymentStatus)) {
+        if (!['Not Paid', 'Partially Paid', 'Paid'].includes(paymentStatus)) {
             return res.status(400).json({ 
                 error: 'Invalid status',
-                message: 'Payment status must be Not Paid, Pending, or Paid' 
+                message: 'Payment status must be Not Paid, Partially Paid, or Paid' 
             });
         }
 
@@ -371,7 +371,7 @@ router.patch('/:id/delivery', requireAuth, requireRole('Stores'), async (req, re
 
         // Verify PO exists, belongs to org, and is approved
         const [pos] = await db.query(
-            'SELECT id, status, delivery_status FROM purchase_orders WHERE id = ? AND org_id = ?',
+            'SELECT id, status, payment_status, delivery_status FROM purchase_orders WHERE id = ? AND org_id = ?',
             [poId, orgId]
         );
 
@@ -386,6 +386,13 @@ router.patch('/:id/delivery', requireAuth, requireRole('Stores'), async (req, re
             return res.status(400).json({ 
                 error: 'Invalid operation',
                 message: 'Only approved purchase orders can have delivery status updated' 
+            });
+        }
+
+        if (!['Paid', 'Partially Paid'].includes(pos[0].payment_status)) {
+            return res.status(400).json({ 
+                error: 'Invalid dependency',
+                message: 'Finance must mark the purchase order as paid or partially paid before updating delivery status' 
             });
         }
 

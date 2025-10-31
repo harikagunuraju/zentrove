@@ -220,8 +220,8 @@ function renderStats(stats) {
                 <div class="stat-header">
                     <div class="stat-icon yellow">${statIcons.clock}</div>
                 </div>
-                <div class="stat-value">${stats.paymentPending || 0}</div>
-                <div class="stat-label">Payment Pending</div>
+                <div class="stat-value">${stats.partiallyPaid || 0}</div>
+                <div class="stat-label">Partially Paid</div>
             </div>
             <div class="stat-card">
                 <div class="stat-header">
@@ -302,41 +302,71 @@ function renderPurchaseOrders(pos) {
     
     tbody.innerHTML = pos.map(po => {
         const createdDate = new Date(po.created_at).toLocaleDateString();
-        let actions = `<button class="btn-icon btn-primary" onclick="viewPODetails(${po.id})">View</button>`;
-        
-        // Role-specific actions
-        if (currentUser.role === 'Head of Department' && po.status === 'Pending') {
-            actions += ` <button class="btn-icon btn-success" onclick="openReviewModal(${po.id})">Review</button>`;
+        const paymentStatus = po.payment_status || 'Not Paid';
+        const deliveryStatus = po.delivery_status || 'Not Delivered';
+        const reviewStatus = po.status || 'Pending';
+        const paymentClass = `badge-${paymentStatus.toLowerCase().replace(/\s+/g, '-')}`;
+        const deliveryClass = `badge-${deliveryStatus.toLowerCase().replace(/\s+/g, '-')}`;
+        const reviewClass = `badge-${reviewStatus.toLowerCase().replace(/\s+/g, '-')}`;
+        const paymentStatusArg = JSON.stringify(paymentStatus);
+        const deliveryStatusArg = JSON.stringify(deliveryStatus);
+
+        const createActionButton = (label, classes, onClick, enabled = true, tooltip = '') => {
+            const disabledAttr = enabled ? '' : ' disabled';
+            const titleAttr = tooltip ? ` title="${tooltip.replace(/"/g, '&quot;')}"` : '';
+            const onClickAttr = enabled && onClick
+                ? ` onclick='${onClick.replace(/'/g, "\\'")}'`
+                : '';
+            return `<button class="${classes}"${onClickAttr}${disabledAttr}${titleAttr}>${label}</button>`;
+        };
+
+        const actionButtons = [];
+        actionButtons.push(createActionButton('View', 'btn-icon btn-primary', `viewPODetails(${po.id})`));
+
+        if (currentUser.role === 'Head of Department') {
+            const canReview = reviewStatus === 'Pending';
+            const hodTooltip = canReview ? '' : 'Actions available only while request is pending review';
+            actionButtons.push(createActionButton('Approve', 'btn-icon btn-success', `openReviewModal(${po.id}, 'Approved')`, canReview, hodTooltip));
+            actionButtons.push(createActionButton('Reject', 'btn-icon btn-danger', `openReviewModal(${po.id}, 'Rejected')`, canReview, hodTooltip));
+            actionButtons.push(createActionButton('Hold', 'btn-icon btn-warning', `openReviewModal(${po.id}, 'On Hold')`, canReview, hodTooltip));
         }
-        
-        if (currentUser.role === 'Finance' && po.status === 'Approved') {
-            actions += ` <button class="btn-icon btn-warning" onclick="openPaymentModal(${po.id}, '${po.payment_status}')">Payment</button>`;
+
+        if (currentUser.role === 'Finance') {
+            const hodApproved = reviewStatus === 'Approved';
+            const financeTooltip = hodApproved ? '' : 'Awaiting head of department approval';
+            actionButtons.push(createActionButton('Not Paid', 'btn-icon btn-danger', `openPaymentModal(${po.id}, ${paymentStatusArg}, 'Not Paid')`, hodApproved, financeTooltip));
+            actionButtons.push(createActionButton('Partially Paid', 'btn-icon btn-warning', `openPaymentModal(${po.id}, ${paymentStatusArg}, 'Partially Paid')`, hodApproved, financeTooltip));
+            actionButtons.push(createActionButton('Paid', 'btn-icon btn-success', `openPaymentModal(${po.id}, ${paymentStatusArg}, 'Paid')`, hodApproved, financeTooltip));
         }
-        
-        if (currentUser.role === 'Stores' && po.status === 'Approved') {
-            actions += ` <button class="btn-icon btn-info" onclick="openDeliveryModal(${po.id}, '${po.delivery_status}')">Delivery</button>`;
+
+        if (currentUser.role === 'Stores') {
+            const financeCleared = ['Paid', 'Partially Paid'].includes(paymentStatus);
+            const storesTooltip = financeCleared ? '' : 'Finance must mark as paid or partially paid before receiving goods';
+            actionButtons.push(createActionButton('Not Delivered', 'btn-icon btn-danger', `openDeliveryModal(${po.id}, ${deliveryStatusArg}, 'Not Delivered')`, financeCleared, storesTooltip));
+            actionButtons.push(createActionButton('Partially Delivered', 'btn-icon btn-warning', `openDeliveryModal(${po.id}, ${deliveryStatusArg}, 'Partially Delivered')`, financeCleared, storesTooltip));
+            actionButtons.push(createActionButton('Received Delivery', 'btn-icon btn-success', `openDeliveryModal(${po.id}, ${deliveryStatusArg}, 'Delivered')`, financeCleared, storesTooltip));
         }
-        
+
         const paymentCell = ['Head of Department', 'Finance', 'Stores', 'Admin'].includes(currentUser.role)
-            ? `<td><span class="badge badge-${po.payment_status.toLowerCase().replace(' ', '-')}">${po.payment_status}</span></td>`
+            ? `<td><span class="badge ${paymentClass}">${paymentStatus}</span></td>`
             : '';
-        
+
         const deliveryCell = ['Head of Department', 'Finance', 'Stores', 'Admin'].includes(currentUser.role)
-            ? `<td><span class="badge badge-${po.delivery_status.toLowerCase().replace(' ', '-')}">${po.delivery_status}</span></td>`
+            ? `<td><span class="badge ${deliveryClass}">${deliveryStatus}</span></td>`
             : '';
-        
+
         return `
             <tr>
                 <td><strong>${po.po_number}</strong></td>
                 <td>${po.vendor_name}</td>
                 <td>${formatCurrency(po.total_amount)}</td>
-                <td><span class="badge badge-${po.status.toLowerCase().replace(' ', '-')}">${po.status}</span></td>
+                <td><span class="badge ${reviewClass}">${reviewStatus}</span></td>
                 ${paymentCell}
                 ${deliveryCell}
                 <td>${createdDate}</td>
                 <td>
                     <div class="action-buttons">
-                        ${actions}
+                        ${actionButtons.join(' ')}
                     </div>
                 </td>
             </tr>
@@ -406,8 +436,12 @@ async function viewPODetails(poId) {
 }
 
 // Open review modal (Head of Department)
-function openReviewModal(poId) {
+function openReviewModal(poId, presetStatus = null) {
     selectedPOId = poId;
+    const statusSelect = document.getElementById('review-status');
+    const targetStatus = presetStatus || statusSelect.value || 'Approved';
+    statusSelect.value = ['Approved', 'Rejected', 'On Hold'].includes(targetStatus) ? targetStatus : 'Approved';
+    document.getElementById('review-notes').value = '';
     openModal('review-modal');
 }
 
@@ -441,9 +475,13 @@ async function submitReview() {
 }
 
 // Open payment modal (Finance)
-function openPaymentModal(poId, currentStatus) {
+function openPaymentModal(poId, currentStatus = 'Not Paid', presetStatus = null) {
     selectedPOId = poId;
-    document.getElementById('payment-status').value = currentStatus;
+    const statusSelect = document.getElementById('payment-status');
+    const targetStatus = presetStatus || currentStatus || 'Not Paid';
+    const allowedOptions = ['Not Paid', 'Partially Paid', 'Paid'];
+    statusSelect.value = allowedOptions.includes(targetStatus) ? targetStatus : 'Not Paid';
+    document.getElementById('payment-notes').value = '';
     openModal('payment-modal');
 }
 
@@ -477,9 +515,13 @@ async function submitPaymentUpdate() {
 }
 
 // Open delivery modal (Stores)
-function openDeliveryModal(poId, currentStatus) {
+function openDeliveryModal(poId, currentStatus = 'Not Delivered', presetStatus = null) {
     selectedPOId = poId;
-    document.getElementById('delivery-status').value = currentStatus;
+    const statusSelect = document.getElementById('delivery-status');
+    const targetStatus = presetStatus || currentStatus || 'Not Delivered';
+    const allowedOptions = ['Not Delivered', 'Partially Delivered', 'Delivered'];
+    statusSelect.value = allowedOptions.includes(targetStatus) ? targetStatus : 'Not Delivered';
+    document.getElementById('delivery-notes').value = '';
     openModal('delivery-modal');
 }
 
