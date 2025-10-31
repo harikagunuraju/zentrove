@@ -3,6 +3,45 @@ let currentUser = null;
 let currentPOs = [];
 let selectedPOId = null;
 
+const currencyFormatter = new Intl.NumberFormat('en-IN', {
+    style: 'currency',
+    currency: 'INR',
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+});
+
+function formatCurrency(value) {
+    const amount = Number(value) || 0;
+    return currencyFormatter.format(amount);
+}
+
+const statIcons = {
+    sheets: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+        <path d="M8 3h8a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z" stroke-width="1.6" stroke-linejoin="round" />
+        <path d="M8 9h8M8 13h8M8 17h5" stroke-width="1.6" stroke-linecap="round" />
+    </svg>`,
+    clock: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+        <circle cx="12" cy="12" r="8" stroke-width="1.6" />
+        <path d="M12 8v4l2.5 1.5" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+    </svg>`,
+    check: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+        <circle cx="12" cy="12" r="8" stroke-width="1.6" />
+        <path d="M9 12.2l2.2 2.2 4-4.4" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+    </svg>`,
+    cross: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+        <circle cx="12" cy="12" r="8" stroke-width="1.6" />
+        <path d="M14.5 9.5l-5 5m0-5l5 5" stroke-width="1.6" stroke-linecap="round" />
+    </svg>`,
+    currency: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+        <path d="M7 6h10M7 10h10M13 6c2 2 2 6-2 6H7l6 8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+    </svg>`,
+    box: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+        <path d="M4 7.5 12 3l8 4.5v9L12 21l-8-4.5v-9Z" stroke-width="1.6" stroke-linejoin="round" />
+        <path d="M12 12 20 7.5" stroke-width="1.6" stroke-linejoin="round" />
+        <path d="m12 12-8-4.5" stroke-width="1.6" stroke-linejoin="round" />
+    </svg>`
+};
+
 // Initialize
 document.addEventListener('DOMContentLoaded', async () => {
     await checkAuth();
@@ -34,6 +73,25 @@ function updateUserUI() {
     document.getElementById('user-role').textContent = currentUser.role;
     document.getElementById('user-avatar').textContent = currentUser.fullName.charAt(0).toUpperCase();
     document.getElementById('org-info').textContent = currentUser.orgId;
+    const welcomeHeading = document.getElementById('welcome-heading');
+    if (welcomeHeading) {
+        const fullName = currentUser.fullName || '';
+        const firstName = fullName.split(' ')[0] || fullName;
+        welcomeHeading.textContent = `Welcome back, ${firstName}`;
+    }
+    const welcomeRole = document.getElementById('welcome-role');
+    if (welcomeRole) {
+        welcomeRole.textContent = currentUser.role;
+    }
+    const welcomeDate = document.getElementById('welcome-date');
+    if (welcomeDate) {
+        welcomeDate.textContent = new Date().toLocaleDateString('en-IN', {
+            weekday: 'long',
+            day: 'numeric',
+            month: 'short',
+            year: 'numeric'
+        });
+    }
     
     // Show role-specific navigation
     if (currentUser.role === 'Logistics') {
@@ -46,7 +104,7 @@ function updateUserUI() {
     }
     
     // Show role-specific table headers
-    if (['Management', 'Finance', 'Head of Store', 'Admin'].includes(currentUser.role)) {
+    if (['Head of Department', 'Finance', 'Stores', 'Admin'].includes(currentUser.role)) {
         document.getElementById('payment-status-header').style.display = 'table-cell';
         document.getElementById('delivery-status-header').style.display = 'table-cell';
     }
@@ -84,61 +142,61 @@ function renderStats(stats) {
         statsGrid.innerHTML = `
             <div class="stat-card">
                 <div class="stat-header">
-                    <div class="stat-icon blue">📋</div>
+                    <div class="stat-icon blue">${statIcons.sheets}</div>
                 </div>
                 <div class="stat-value">${stats.total || 0}</div>
                 <div class="stat-label">Total POs</div>
             </div>
             <div class="stat-card">
                 <div class="stat-header">
-                    <div class="stat-icon yellow">⏳</div>
+                    <div class="stat-icon yellow">${statIcons.clock}</div>
                 </div>
                 <div class="stat-value">${stats.pending || 0}</div>
                 <div class="stat-label">Pending Review</div>
             </div>
             <div class="stat-card">
                 <div class="stat-header">
-                    <div class="stat-icon green">✓</div>
+                    <div class="stat-icon green">${statIcons.check}</div>
                 </div>
                 <div class="stat-value">${stats.approved || 0}</div>
                 <div class="stat-label">Approved</div>
             </div>
             <div class="stat-card">
                 <div class="stat-header">
-                    <div class="stat-icon red">✗</div>
+                    <div class="stat-icon red">${statIcons.cross}</div>
                 </div>
                 <div class="stat-value">${stats.rejected || 0}</div>
                 <div class="stat-label">Rejected</div>
             </div>
         `;
-    } else if (currentUser.role === 'Management' || currentUser.role === 'Admin') {
+    } else if (currentUser.role === 'Head of Department' || currentUser.role === 'Admin') {
         statsGrid.innerHTML = `
             <div class="stat-card">
                 <div class="stat-header">
-                    <div class="stat-icon blue">📋</div>
+                    <div class="stat-icon blue">${statIcons.sheets}</div>
                 </div>
                 <div class="stat-value">${stats.total || 0}</div>
                 <div class="stat-label">Total POs</div>
             </div>
             <div class="stat-card">
                 <div class="stat-header">
-                    <div class="stat-icon yellow">⏳</div>
+                    <div class="stat-icon yellow">${statIcons.clock}</div>
                 </div>
                 <div class="stat-value">${stats.pending || 0}</div>
                 <div class="stat-label">Awaiting Review</div>
             </div>
             <div class="stat-card">
                 <div class="stat-header">
-                    <div class="stat-icon green">✓</div>
+                    <div class="stat-icon green">${statIcons.check}</div>
                 </div>
                 <div class="stat-value">${stats.approved || 0}</div>
                 <div class="stat-label">Approved</div>
             </div>
             <div class="stat-card">
                 <div class="stat-header">
-                    <div class="stat-icon blue">💰</div>
+                    <div class="stat-icon blue">${statIcons.currency}</div>
                 </div>
-                <div class="stat-value">$${(stats.totalAmount || 0).toLocaleString()}</div>
+                <div class="stat-value">${formatCurrency(stats.totalAmount)}</div>
                 <div class="stat-label">Total Amount</div>
             </div>
         `;
@@ -146,59 +204,59 @@ function renderStats(stats) {
         statsGrid.innerHTML = `
             <div class="stat-card">
                 <div class="stat-header">
-                    <div class="stat-icon blue">📋</div>
+                    <div class="stat-icon blue">${statIcons.sheets}</div>
                 </div>
                 <div class="stat-value">${stats.total || 0}</div>
                 <div class="stat-label">Approved POs</div>
             </div>
             <div class="stat-card">
                 <div class="stat-header">
-                    <div class="stat-icon red">⏳</div>
+                    <div class="stat-icon red">${statIcons.cross}</div>
                 </div>
                 <div class="stat-value">${stats.notPaid || 0}</div>
                 <div class="stat-label">Not Paid</div>
             </div>
             <div class="stat-card">
                 <div class="stat-header">
-                    <div class="stat-icon yellow">⏳</div>
+                    <div class="stat-icon yellow">${statIcons.clock}</div>
                 </div>
                 <div class="stat-value">${stats.paymentPending || 0}</div>
                 <div class="stat-label">Payment Pending</div>
             </div>
             <div class="stat-card">
                 <div class="stat-header">
-                    <div class="stat-icon green">✓</div>
+                    <div class="stat-icon green">${statIcons.check}</div>
                 </div>
                 <div class="stat-value">${stats.paid || 0}</div>
                 <div class="stat-label">Paid</div>
             </div>
         `;
-    } else if (currentUser.role === 'Head of Store') {
+    } else if (currentUser.role === 'Stores') {
         statsGrid.innerHTML = `
             <div class="stat-card">
                 <div class="stat-header">
-                    <div class="stat-icon blue">📋</div>
+                    <div class="stat-icon blue">${statIcons.sheets}</div>
                 </div>
                 <div class="stat-value">${stats.total || 0}</div>
                 <div class="stat-label">Approved POs</div>
             </div>
             <div class="stat-card">
                 <div class="stat-header">
-                    <div class="stat-icon red">⏳</div>
+                    <div class="stat-icon red">${statIcons.cross}</div>
                 </div>
                 <div class="stat-value">${stats.notDelivered || 0}</div>
                 <div class="stat-label">Not Delivered</div>
             </div>
             <div class="stat-card">
                 <div class="stat-header">
-                    <div class="stat-icon yellow">📦</div>
+                    <div class="stat-icon yellow">${statIcons.clock}</div>
                 </div>
                 <div class="stat-value">${stats.partiallyDelivered || 0}</div>
                 <div class="stat-label">Partially Delivered</div>
             </div>
             <div class="stat-card">
                 <div class="stat-header">
-                    <div class="stat-icon green">✓</div>
+                    <div class="stat-icon green">${statIcons.box}</div>
                 </div>
                 <div class="stat-value">${stats.delivered || 0}</div>
                 <div class="stat-label">Delivered</div>
@@ -232,7 +290,7 @@ function renderPurchaseOrders(pos) {
             <tr>
                 <td colspan="8" style="text-align: center; padding: 40px;">
                     <div class="empty-state">
-                        <div class="empty-state-icon">📋</div>
+                        <div class="empty-state-icon">??</div>
                         <h3>No Purchase Orders</h3>
                         <p>There are no purchase orders to display</p>
                     </div>
@@ -247,7 +305,7 @@ function renderPurchaseOrders(pos) {
         let actions = `<button class="btn-icon btn-primary" onclick="viewPODetails(${po.id})">View</button>`;
         
         // Role-specific actions
-        if (currentUser.role === 'Management' && po.status === 'Pending') {
+        if (currentUser.role === 'Head of Department' && po.status === 'Pending') {
             actions += ` <button class="btn-icon btn-success" onclick="openReviewModal(${po.id})">Review</button>`;
         }
         
@@ -255,15 +313,15 @@ function renderPurchaseOrders(pos) {
             actions += ` <button class="btn-icon btn-warning" onclick="openPaymentModal(${po.id}, '${po.payment_status}')">Payment</button>`;
         }
         
-        if (currentUser.role === 'Head of Store' && po.status === 'Approved') {
+        if (currentUser.role === 'Stores' && po.status === 'Approved') {
             actions += ` <button class="btn-icon btn-info" onclick="openDeliveryModal(${po.id}, '${po.delivery_status}')">Delivery</button>`;
         }
         
-        const paymentCell = ['Management', 'Finance', 'Head of Store', 'Admin'].includes(currentUser.role)
+        const paymentCell = ['Head of Department', 'Finance', 'Stores', 'Admin'].includes(currentUser.role)
             ? `<td><span class="badge badge-${po.payment_status.toLowerCase().replace(' ', '-')}">${po.payment_status}</span></td>`
             : '';
         
-        const deliveryCell = ['Management', 'Finance', 'Head of Store', 'Admin'].includes(currentUser.role)
+        const deliveryCell = ['Head of Department', 'Finance', 'Stores', 'Admin'].includes(currentUser.role)
             ? `<td><span class="badge badge-${po.delivery_status.toLowerCase().replace(' ', '-')}">${po.delivery_status}</span></td>`
             : '';
         
@@ -271,7 +329,7 @@ function renderPurchaseOrders(pos) {
             <tr>
                 <td><strong>${po.po_number}</strong></td>
                 <td>${po.vendor_name}</td>
-                <td>$${parseFloat(po.total_amount).toLocaleString()}</td>
+                <td>${formatCurrency(po.total_amount)}</td>
                 <td><span class="badge badge-${po.status.toLowerCase().replace(' ', '-')}">${po.status}</span></td>
                 ${paymentCell}
                 ${deliveryCell}
@@ -300,8 +358,8 @@ async function viewPODetails(poId) {
                 <tr>
                     <td>${item.item_name}</td>
                     <td>${item.quantity}</td>
-                    <td>$${parseFloat(item.unit_price).toFixed(2)}</td>
-                    <td>$${parseFloat(item.total_price).toFixed(2)}</td>
+                    <td>${formatCurrency(item.unit_price)}</td>
+                    <td>${formatCurrency(item.total_price)}</td>
                 </tr>
             `).join('');
             
@@ -333,7 +391,7 @@ async function viewPODetails(poId) {
                     <tfoot>
                         <tr>
                             <td colspan="3" style="text-align: right; font-weight: bold;">Total Amount:</td>
-                            <td style="font-weight: bold;">$${parseFloat(po.total_amount).toFixed(2)}</td>
+                            <td style="font-weight: bold;">${formatCurrency(po.total_amount)}</td>
                         </tr>
                     </tfoot>
                 </table>
@@ -347,7 +405,7 @@ async function viewPODetails(poId) {
     }
 }
 
-// Open review modal (Management)
+// Open review modal (Head of Department)
 function openReviewModal(poId) {
     selectedPOId = poId;
     openModal('review-modal');
@@ -418,7 +476,7 @@ async function submitPaymentUpdate() {
     }
 }
 
-// Open delivery modal (Head of Store)
+// Open delivery modal (Stores)
 function openDeliveryModal(poId, currentStatus) {
     selectedPOId = poId;
     document.getElementById('delivery-status').value = currentStatus;

@@ -113,10 +113,10 @@ POST /api/purchase-orders
   Return Success
 ```
 
-### 3. PO Review Flow (Management)
+### 3. PO Review Flow (Head of Department)
 
 ```
-Management User
+Head of Department User
         ↓
   View PO in dashboard
         ↓
@@ -128,7 +128,7 @@ PATCH /api/purchase-orders/:id/review
         ↓
   Check Auth (session exists?)
         ↓
-  Check Role (role === 'Management'?)
+  Check Role (role === 'Head of Department'?)
         ↓
   Verify PO exists
   WHERE id = :id AND org_id = session.orgId
@@ -180,23 +180,23 @@ Request
    ↓
 requireAuth()  ← Check session exists
    ↓
-requireRole(['Management'])  ← Check user has required role
+requireRole(['Head of Department'])  ← Check user has required role
    ↓
 Route Handler
 ```
 
 ### Permission Matrix
 
-| Feature                  | Logistics | Management | Finance | Store Head | Admin |
-|-------------------------|-----------|------------|---------|------------|-------|
-| Create PO               | ✅        | ❌         | ❌      | ❌         | ❌    |
-| View Own POs            | ✅        | ❌         | ❌      | ❌         | ❌    |
-| View All POs            | ❌        | ✅         | ❌      | ❌         | ✅    |
-| View Approved POs       | ❌        | ✅         | ✅      | ✅         | ✅    |
-| Review PO               | ❌        | ✅         | ❌      | ❌         | ❌    |
-| Update Payment          | ❌        | ❌         | ✅      | ❌         | ❌    |
-| Update Delivery         | ❌        | ❌         | ❌      | ✅         | ❌    |
-| Manage Users            | ❌        | ❌         | ❌      | ❌         | ✅    |
+| Feature                  | Logistics | Head of Department | Finance | Stores | Admin |
+|-------------------------|-----------|---------------------|---------|--------|-------|
+| Create PO               | ✅        | ❌                  | ❌      | ❌     | ❌    |
+| View Own POs            | ✅        | ❌                  | ❌      | ❌     | ❌    |
+| View All POs            | ❌        | ✅                  | ❌      | ❌     | ✅    |
+| View Approved POs       | ❌        | ✅                  | ✅      | ✅     | ✅    |
+| Review PO               | ❌        | ✅                  | ❌      | ❌     | ❌    |
+| Update Payment          | ❌        | ❌                  | ✅      | ❌     | ❌    |
+| Update Delivery         | ❌        | ❌                  | ❌      | ✅     | ❌    |
+| Manage Users            | ❌        | ❌                  | ❌      | ❌     | ✅    |
 
 ## Database Schema
 

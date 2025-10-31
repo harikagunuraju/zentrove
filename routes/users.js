@@ -40,7 +40,7 @@ router.patch('/:id/role', requireAuth, requireRole('Admin'), async (req, res) =>
         const adminUserId = req.session.userId;
 
         // Validate role
-        const validRoles = ['Logistics', 'Management', 'Finance', 'Head of Store', 'Admin'];
+        const validRoles = ['Logistics', 'Head of Department', 'Finance', 'Stores', 'Admin'];
         if (!validRoles.includes(role)) {
             return res.status(400).json({ 
                 error: 'Invalid role',

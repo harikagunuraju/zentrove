@@ -16,7 +16,7 @@ A professional, multi-tenant Purchase Order tracking web application with strict
 - View status of submitted POs (Accepted/Rejected/On Hold)
 - View delivery status for approved POs
 
-#### **Management**
+#### **Head of Department**
 - Review POs submitted by Logistics
 - Approve, Reject, or Hold POs
 - View payment and delivery status
@@ -25,7 +25,7 @@ A professional, multi-tenant Purchase Order tracking web application with strict
 - Access only approved POs
 - Update payment status (Paid/Pending/Not Paid)
 
-#### **Head of Store**
+#### **Stores**
 - Update delivery status for approved POs
 - Track deliveries (Delivered/Partially Delivered/Not Delivered)
 
@@ -37,7 +37,7 @@ A professional, multi-tenant Purchase Order tracking web application with strict
 
 ### 🔄 Complete Workflow
 ```
-Logistics → Management (Review) → Finance (Payment) → Head of Store (Delivery) → Complete
+Logistics → Head of Department (Review) → Finance (Payment) → Stores (Delivery) → Complete
 ```
 
 ### 🎨 Modern UI/UX
@@ -150,9 +150,9 @@ The application will be available at: `http://localhost:3000`
 The system includes pre-configured demo accounts (password: `password123`):
 
 - **Logistics**: logistics@demo.com
-- **Management**: management@demo.com
+- **Head of Department**: management@demo.com
 - **Finance**: finance@demo.com
-- **Head of Store**: store@demo.com
+- **Stores**: store@demo.com
 - **Admin**: admin@demo.com
 
 **Organization ID**: `ORG-DEMO-001`
@@ -162,9 +162,9 @@ The system includes pre-configured demo accounts (password: `password123`):
 ### Workflow Example
 
 1. **Logistics** creates a new purchase order with items
-2. **Management** reviews and approves/rejects the PO
+2. **Head of Department** reviews and approves/rejects the PO
 3. **Finance** updates payment status for approved POs
-4. **Head of Store** updates delivery status
+4. **Stores** updates delivery status
 5. All roles can view relevant information based on permissions
 
 ## Database Schema
@@ -199,9 +199,9 @@ The system includes pre-configured demo accounts (password: `password123`):
 - `POST /api/purchase-orders` - Create PO (Logistics)
 - `GET /api/purchase-orders` - List POs (filtered by role)
 - `GET /api/purchase-orders/:id` - Get PO details
-- `PATCH /api/purchase-orders/:id/review` - Review PO (Management)
+- `PATCH /api/purchase-orders/:id/review` - Review PO (Head of Department)
 - `PATCH /api/purchase-orders/:id/payment` - Update payment (Finance)
-- `PATCH /api/purchase-orders/:id/delivery` - Update delivery (Head of Store)
+- `PATCH /api/purchase-orders/:id/delivery` - Update delivery (Stores)
 
 ### User Management
 - `GET /api/users` - List organization users (Admin)

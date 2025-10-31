@@ -19,7 +19,7 @@ router.get('/stats', requireAuth, async (req, res) => {
         if (role === 'Logistics') {
             query += ' AND created_by_user_id = ?';
             params.push(userId);
-        } else if (role === 'Finance' || role === 'Head of Store') {
+        } else if (role === 'Finance' || role === 'Stores') {
             query += ' AND status = ?';
             params.push('Approved');
         }
@@ -51,7 +51,7 @@ router.get('/stats', requireAuth, async (req, res) => {
             stats.rejected = rejected[0].count;
             stats.onHold = onHold[0].count;
 
-        } else if (role === 'Management' || role === 'Admin') {
+        } else if (role === 'Head of Department' || role === 'Admin') {
             const [pending] = await db.query(
                 'SELECT COUNT(*) as count FROM purchase_orders WHERE org_id = ? AND status = ?',
                 [orgId, 'Pending']
@@ -92,7 +92,7 @@ router.get('/stats', requireAuth, async (req, res) => {
             stats.paymentPending = pending[0].count;
             stats.paid = paid[0].count;
 
-        } else if (role === 'Head of Store') {
+        } else if (role === 'Stores') {
             const [notDelivered] = await db.query(
                 'SELECT COUNT(*) as count FROM purchase_orders WHERE org_id = ? AND status = ? AND delivery_status = ?',
                 [orgId, 'Approved', 'Not Delivered']
@@ -118,7 +118,7 @@ router.get('/stats', requireAuth, async (req, res) => {
         if (role === 'Logistics') {
             amountQuery += ' AND created_by_user_id = ?';
             amountParams.push(userId);
-        } else if (role === 'Finance' || role === 'Head of Store') {
+        } else if (role === 'Finance' || role === 'Stores') {
             amountQuery += ' AND status = ?';
             amountParams.push('Approved');
         }
