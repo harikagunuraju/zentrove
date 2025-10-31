@@ -826,22 +826,22 @@ tbody tr:hover {
     font-weight: 600;
 }
 
-.badge-pending, .badge-payment-pending, .badge-partially-delivered, .badge-partially-paid {
+.badge-pending, .badge-payment-pending, .badge-partially-received, .badge-partially-paid {
     background: var(--color-warning-soft);
     color: var(--color-warning);
 }
 
-.badge-approved, .badge-paid, .badge-delivered {
+.badge-approved, .badge-paid, .badge-received-delivery {
     background: var(--color-success-soft);
     color: var(--color-success);
 }
 
-.badge-rejected, .badge-not-paid, .badge-not-delivered {
+.badge-rejected, .badge-not-paid, .badge-not-received {
     background: var(--color-danger-soft);
     color: var(--color-danger);
 }
 
-.badge-hold, .badge-on-hold {
+.badge-hold {
     background: rgba(95, 105, 128, 0.14);
     color: var(--color-muted);
 }

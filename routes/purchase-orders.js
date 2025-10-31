@@ -10,6 +10,28 @@ function generatePONumber(orgId) {
     return `PO-${orgId}-${timestamp}-${random}`;
 }
 
+function normalizePurchaseOrderStatuses(po) {
+    if (!po) return po;
+    const statusMapping = {
+        'On Hold': 'Hold'
+    };
+    const deliveryMapping = {
+        'Not Delivered': 'Not Received',
+        'Partially Delivered': 'Partially Received',
+        'Delivered': 'Received Delivery'
+    };
+
+    if (po.status && statusMapping[po.status]) {
+        po.status = statusMapping[po.status];
+    }
+
+    if (po.delivery_status && deliveryMapping[po.delivery_status]) {
+        po.delivery_status = deliveryMapping[po.delivery_status];
+    }
+
+    return po;
+}
+
 // Create Purchase Order (Logistics only)
 router.post('/', requireAuth, requireRole('Logistics'), async (req, res) => {
     const connection = await db.getConnection();
@@ -139,10 +161,11 @@ router.get('/', requireAuth, async (req, res) => {
         query += ' ORDER BY po.created_at DESC';
 
         const [pos] = await db.query(query, params);
+        const normalizedPos = pos.map(normalizePurchaseOrderStatuses);
 
         res.json({ 
             success: true,
-            purchaseOrders: pos
+            purchaseOrders: normalizedPos
         });
 
     } catch (error) {
@@ -183,7 +206,7 @@ router.get('/:id', requireAuth, async (req, res) => {
             });
         }
 
-        const po = pos[0];
+        const po = normalizePurchaseOrderStatuses(pos[0]);
 
         // Role-based access control
         if (role === 'Logistics' && po.created_by_user_id !== userId) {
@@ -230,10 +253,10 @@ router.patch('/:id/review', requireAuth, requireRole('Head of Department'), asyn
         const userId = req.session.userId;
 
         // Validate status
-        if (!['Approved', 'Rejected', 'On Hold'].includes(status)) {
+        if (!['Approved', 'Rejected', 'Hold'].includes(status)) {
             return res.status(400).json({ 
                 error: 'Invalid status',
-                message: 'Status must be Approved, Rejected, or On Hold' 
+                message: 'Status must be Approved, Rejected, or Hold' 
             });
         }
 
@@ -362,10 +385,10 @@ router.patch('/:id/delivery', requireAuth, requireRole('Stores'), async (req, re
         const userId = req.session.userId;
 
         // Validate delivery status
-        if (!['Not Delivered', 'Partially Delivered', 'Delivered'].includes(deliveryStatus)) {
+        if (!['Not Received', 'Partially Received', 'Received Delivery'].includes(deliveryStatus)) {
             return res.status(400).json({ 
                 error: 'Invalid status',
-                message: 'Delivery status must be Not Delivered, Partially Delivered, or Delivered' 
+                message: 'Delivery status must be Not Received, Partially Received, or Received Delivery' 
             });
         }
 

@@ -13,7 +13,7 @@ A professional, multi-tenant Purchase Order tracking web application with strict
 
 #### **Logistics**
 - Create and submit purchase orders
-- View status of submitted POs (Accepted/Rejected/On Hold)
+- View status of submitted POs (Approved/Rejected/Hold)
 - View delivery status for approved POs
 
 #### **Head of Department**
@@ -23,11 +23,11 @@ A professional, multi-tenant Purchase Order tracking web application with strict
 
 #### **Finance**
 - Access only approved POs
-- Update payment status (Paid/Pending/Not Paid)
+- Update payment status (Paid/Partially Paid/Not Paid)
 
 #### **Stores**
 - Update delivery status for approved POs
-- Track deliveries (Delivered/Partially Delivered/Not Delivered)
+- Track deliveries (Received Delivery/Partially Received/Not Received)
 
 #### **Admin**
 - Manage employee accounts

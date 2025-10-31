@@ -306,10 +306,10 @@ Route Handler
                            │
               ┌────────────┼────────────┐
               ↓            ↓            ↓
-       ┌──────────┐ ┌──────────┐ ┌──────────┐
-       │ Rejected │ │ On Hold  │ │ Approved │
-       │  (End)   │ │ (Paused) │ │          │
-       └──────────┘ └──────────┘ └────┬─────┘
+      ┌──────────┐ ┌──────────┐ ┌──────────┐
+      │ Rejected │ │  Hold    │ │ Approved │
+      │  (End)   │ │ (Paused) │ │          │
+      └──────────┘ └──────────┘ └────┬─────┘
                                        │
                            ┌───────────┴────────────┐
                            ↓                        ↓
@@ -317,9 +317,9 @@ Route Handler
                     │  Payment    │         │  Delivery   │
                     │   Status    │         │   Status    │
                     │             │         │             │
-                    │ • Not Paid  │         │ • Not Del.. │
-                    │ • Pending   │         │ • Partial.. │
-                    │ • Paid      │         │ • Delivered │
+                    │ • Not Paid        │   │ • Not Received       │
+                    │ • Partially Paid  │   │ • Partially Received │
+                    │ • Paid            │   │ • Received Delivery  │
                     └─────────────┘         └─────────────┘
                            │                        │
                            └───────────┬────────────┘
