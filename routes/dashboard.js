@@ -79,9 +79,9 @@ router.get('/stats', requireAuth, async (req, res) => {
                 'SELECT COUNT(*) as count FROM purchase_orders WHERE org_id = ? AND status = ? AND payment_status = ?',
                 [orgId, 'Approved', 'Not Paid']
             );
-            const [pending] = await db.query(
+            const [partiallyPaid] = await db.query(
                 'SELECT COUNT(*) as count FROM purchase_orders WHERE org_id = ? AND status = ? AND payment_status = ?',
-                [orgId, 'Approved', 'Pending']
+                [orgId, 'Approved', 'Partially Paid']
             );
             const [paid] = await db.query(
                 'SELECT COUNT(*) as count FROM purchase_orders WHERE org_id = ? AND status = ? AND payment_status = ?',
@@ -89,7 +89,7 @@ router.get('/stats', requireAuth, async (req, res) => {
             );
 
             stats.notPaid = notPaid[0].count;
-            stats.paymentPending = pending[0].count;
+            stats.partiallyPaid = partiallyPaid[0].count;
             stats.paid = paid[0].count;
 
         } else if (role === 'Stores') {
