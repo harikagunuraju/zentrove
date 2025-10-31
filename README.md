@@ -37,7 +37,7 @@ A professional, multi-tenant Purchase Order tracking web application with strict
 
 ### 🔄 Complete Workflow
 ```
-Logistics → Head of Department (Review) → Finance (Payment) → Stores (Delivery) → Complete
+Head of Department (Request) → Admin (Review) → Logistics (Vendor Quotes) → Admin (Vendor Selection & PO) → Finance (Payment) → Stores (Delivery) → Complete
 ```
 
 ### 🎨 Modern UI/UX
@@ -161,11 +161,12 @@ The system includes pre-configured demo accounts (password: `password123`):
 
 ### Workflow Example
 
-1. **Logistics** creates a new purchase order with items
-2. **Head of Department** reviews and approves/rejects the PO
-3. **Finance** updates payment status for approved POs
-4. **Stores** updates delivery status
-5. All roles can view relevant information based on permissions
+1. **Head of Department** submits a procurement request detailing items and justification
+2. **Admin** reviews the request and either approves, rejects, or places it on hold
+3. **Logistics** researches and submits the top three vendor quotes for the approved request
+4. **Admin** selects the preferred vendor, automatically generating the purchase order
+5. **Finance** records payment progress on the new PO
+6. **Stores** confirms delivery status once goods arrive
 
 ## Database Schema
 

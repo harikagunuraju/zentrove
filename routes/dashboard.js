@@ -3,6 +3,58 @@ const router = express.Router();
 const db = require('../config/database');
 const { requireAuth } = require('../middleware/auth');
 
+const PROCUREMENT_STATUSES = [
+    'Pending Admin Review',
+    'Admin Approved',
+    'Admin Hold',
+    'Admin Rejected',
+    'Vendors Submitted',
+    'PO Created'
+];
+
+function buildProcurementStats(rows) {
+    const base = {
+        total: 0,
+        pendingAdminReview: 0,
+        adminApproved: 0,
+        adminHold: 0,
+        adminRejected: 0,
+        vendorsSubmitted: 0,
+        poCreated: 0
+    };
+
+    for (const row of rows) {
+        const status = row.status;
+        const count = Number(row.count) || 0;
+        base.total += count;
+
+        switch (status) {
+            case 'Pending Admin Review':
+                base.pendingAdminReview = count;
+                break;
+            case 'Admin Approved':
+                base.adminApproved = count;
+                break;
+            case 'Admin Hold':
+                base.adminHold = count;
+                break;
+            case 'Admin Rejected':
+                base.adminRejected = count;
+                break;
+            case 'Vendors Submitted':
+                base.vendorsSubmitted = count;
+                break;
+            case 'PO Created':
+                base.poCreated = count;
+                break;
+            default:
+                break;
+        }
+    }
+
+    return base;
+}
+
 // Get dashboard statistics
 router.get('/stats', requireAuth, async (req, res) => {
     try {
@@ -125,6 +177,24 @@ router.get('/stats', requireAuth, async (req, res) => {
 
         const [amountResult] = await db.query(amountQuery, amountParams);
         stats.totalAmount = amountResult[0].total || 0;
+
+        if (['Head of Department', 'Admin', 'Logistics'].includes(role)) {
+            let procurementQuery = 'SELECT status, COUNT(*) as count FROM procurement_requests WHERE org_id = ?';
+            const procurementParams = [orgId];
+
+            if (role === 'Head of Department') {
+                procurementQuery += ' AND requested_by_user_id = ?';
+                procurementParams.push(userId);
+            } else if (role === 'Logistics') {
+                procurementQuery += ' AND status IN (?, ?)';
+                procurementParams.push('Admin Approved', 'Vendors Submitted');
+            }
+
+            procurementQuery += ' GROUP BY status';
+
+            const [procurementRows] = await db.query(procurementQuery, procurementParams);
+            stats.procurementRequests = buildProcurementStats(procurementRows);
+        }
 
         res.json({ 
             success: true,

@@ -2,6 +2,10 @@
 -- Multi-tenant system with strict data isolation by orgId
 
 -- Drop tables if they exist (for clean setup)
+DROP TABLE IF EXISTS procurement_vendor_option_items;
+DROP TABLE IF EXISTS procurement_vendor_options;
+DROP TABLE IF EXISTS procurement_request_items;
+DROP TABLE IF EXISTS procurement_requests;
 DROP TABLE IF EXISTS audit_logs;
 DROP TABLE IF EXISTS delivery_updates;
 DROP TABLE IF EXISTS payment_updates;
@@ -59,6 +63,79 @@ CREATE TABLE purchase_orders (
     INDEX idx_org_status (org_id, status),
     INDEX idx_org_created_by (org_id, created_by_user_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Procurement Requests table (initiated by Head of Department)
+CREATE TABLE procurement_requests (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    org_id VARCHAR(50) NOT NULL,
+    request_number VARCHAR(50) NOT NULL,
+    requested_by_user_id INT NOT NULL,
+    title VARCHAR(255) NOT NULL,
+    overall_reason TEXT,
+    status ENUM('Pending Admin Review', 'Admin Approved', 'Admin Rejected', 'Admin Hold', 'Vendors Submitted', 'PO Created') DEFAULT 'Pending Admin Review',
+    admin_decision ENUM('Pending', 'Approved', 'Rejected', 'Hold') DEFAULT 'Pending',
+    admin_notes TEXT,
+    admin_reviewed_by_user_id INT NULL,
+    admin_reviewed_at TIMESTAMP NULL,
+    logistics_submitted_by_user_id INT NULL,
+    logistics_submitted_at TIMESTAMP NULL,
+    selected_vendor_option_id INT NULL,
+    po_id INT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    UNIQUE KEY unique_request_number_per_org (org_id, request_number),
+    FOREIGN KEY (org_id) REFERENCES organizations(org_id) ON DELETE CASCADE,
+    FOREIGN KEY (requested_by_user_id) REFERENCES users(id),
+    FOREIGN KEY (admin_reviewed_by_user_id) REFERENCES users(id),
+    FOREIGN KEY (logistics_submitted_by_user_id) REFERENCES users(id),
+    FOREIGN KEY (po_id) REFERENCES purchase_orders(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Procurement Request Items table
+CREATE TABLE procurement_request_items (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    request_id INT NOT NULL,
+    item_name VARCHAR(255) NOT NULL,
+    quantity INT NOT NULL,
+    justification TEXT,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (request_id) REFERENCES procurement_requests(id) ON DELETE CASCADE,
+    INDEX idx_request_id (request_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Procurement Vendor Options table (submitted by Logistics)
+CREATE TABLE procurement_vendor_options (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    request_id INT NOT NULL,
+    vendor_name VARCHAR(255) NOT NULL,
+    total_price DECIMAL(15, 2) NOT NULL,
+    submitted_by_user_id INT NOT NULL,
+    notes TEXT,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (request_id) REFERENCES procurement_requests(id) ON DELETE CASCADE,
+    FOREIGN KEY (submitted_by_user_id) REFERENCES users(id),
+    INDEX idx_request_vendor (request_id, vendor_name)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Vendor Option Items table (pricing for each item per vendor)
+CREATE TABLE procurement_vendor_option_items (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    vendor_option_id INT NOT NULL,
+    request_item_id INT NOT NULL,
+    unit_price DECIMAL(15, 2) NOT NULL,
+    total_price DECIMAL(15, 2) NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (vendor_option_id) REFERENCES procurement_vendor_options(id) ON DELETE CASCADE,
+    FOREIGN KEY (request_item_id) REFERENCES procurement_request_items(id) ON DELETE CASCADE,
+    INDEX idx_vendor_option_id (vendor_option_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Link selected vendor option to procurement request (added after both tables exist)
+ALTER TABLE procurement_requests
+    ADD CONSTRAINT fk_procurement_requests_selected_vendor
+    FOREIGN KEY (selected_vendor_option_id)
+    REFERENCES procurement_vendor_options(id)
+    ON DELETE SET NULL;
 
 -- Purchase Order Items table
 CREATE TABLE po_items (

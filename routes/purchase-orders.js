@@ -2,13 +2,7 @@ const express = require('express');
 const router = express.Router();
 const db = require('../config/database');
 const { requireAuth, requireRole } = require('../middleware/auth');
-
-// Generate unique PO number
-function generatePONumber(orgId) {
-    const timestamp = Date.now().toString(36).toUpperCase();
-    const random = Math.random().toString(36).substring(2, 5).toUpperCase();
-    return `PO-${orgId}-${timestamp}-${random}`;
-}
+const { generatePONumber } = require('../utils/identifiers');
 
 function normalizePurchaseOrderStatuses(po) {
     if (!po) return po;
@@ -144,9 +138,12 @@ router.get('/', requireAuth, async (req, res) => {
 
         // Role-based filtering
         if (role === 'Logistics') {
-            // Logistics can only see their own POs
-            query += ' AND po.created_by_user_id = ?';
-            params.push(userId);
+            // Logistics can see POs they created or those generated from requests they handled
+            query += ` AND (po.created_by_user_id = ? OR EXISTS (
+                SELECT 1 FROM procurement_requests pr
+                WHERE pr.po_id = po.id AND pr.logistics_submitted_by_user_id = ?
+            ))`;
+            params.push(userId, userId);
         } else if (role === 'Finance') {
             // Finance can only see approved POs
             query += ' AND po.status = ?';

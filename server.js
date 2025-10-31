@@ -7,6 +7,7 @@ require('dotenv').config();
 
 const authRoutes = require('./routes/auth');
 const poRoutes = require('./routes/purchase-orders');
+const procurementRequestRoutes = require('./routes/procurement-requests');
 const userRoutes = require('./routes/users');
 const dashboardRoutes = require('./routes/dashboard');
 
@@ -39,6 +40,7 @@ app.use(express.static(path.join(__dirname, 'public')));
 // API Routes
 app.use('/api/auth', authRoutes);
 app.use('/api/purchase-orders', poRoutes);
+app.use('/api/procurement-requests', procurementRequestRoutes);
 app.use('/api/users', userRoutes);
 app.use('/api/dashboard', dashboardRoutes);
 

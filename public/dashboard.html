@@ -87,6 +87,29 @@
                     <!-- Stats will be loaded dynamically -->
                 </div>
 
+                <!-- Procurement Requests Table -->
+                <div class="table-container" id="procurement-requests-container">
+                    <div class="table-header">
+                        <div class="table-heading">
+                            <h2>Procurement Requests</h2>
+                            <p class="table-caption">Track progress from justification through vendor selection.</p>
+                        </div>
+                        <button class="btn btn-sm btn-primary" id="request-procurement-btn" style="display: none;" onclick="openProcurementRequestModal()">
+                            Request Procurement
+                        </button>
+                    </div>
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr id="procurement-requests-header-row"></tr>
+                            </thead>
+                            <tbody id="procurement-requests-body">
+                                <!-- Procurement rows will be loaded dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
                 <!-- Purchase Orders Table -->
                 <div class="table-container">
                     <div class="table-header">
@@ -120,6 +143,107 @@
                 </div>
             </div>
         </main>
+    </div>
+
+    <!-- Procurement Request Modal -->
+    <div class="modal" id="procurement-request-modal">
+        <div class="modal-content" style="max-width: 720px;">
+            <div class="modal-header">
+                <h2>Request a Procurement</h2>
+                <button class="modal-close" onclick="closeModal('procurement-request-modal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Request Title *</label>
+                    <input type="text" id="pr-title" placeholder="e.g., Laptops for the analytics team">
+                </div>
+                <div class="form-group">
+                    <label>Business Justification</label>
+                    <textarea id="pr-reason" rows="3" placeholder="Describe why these items are required"></textarea>
+                </div>
+                <h3 style="margin: 25px 0 15px;">Requested Items</h3>
+                <div id="pr-items-container"></div>
+                <button type="button" class="btn btn-sm btn-secondary add-item-btn" onclick="addProcurementItem()">
+                    + Add Item
+                </button>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('procurement-request-modal')">Cancel</button>
+                <button class="btn btn-primary" onclick="submitProcurementRequest()">Submit Request</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Procurement Request Details Modal -->
+    <div class="modal" id="procurement-request-details-modal">
+        <div class="modal-content" style="max-width: 720px;">
+            <div class="modal-header">
+                <h2>Procurement Request</h2>
+                <button class="modal-close" onclick="closeModal('procurement-request-details-modal')">&times;</button>
+            </div>
+            <div class="modal-body" id="procurement-request-details-content"></div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('procurement-request-details-modal')">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Review Procurement Modal -->
+    <div class="modal" id="admin-review-request-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Review Procurement Request</h2>
+                <button class="modal-close" onclick="closeModal('admin-review-request-modal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Decision</label>
+                    <select id="admin-review-decision">
+                        <option value="Approved">Approve</option>
+                        <option value="Rejected">Reject</option>
+                        <option value="Hold">Put on Hold</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Notes (Optional)</label>
+                    <textarea id="admin-review-notes" rows="3" placeholder="Share context for your decision"></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('admin-review-request-modal')">Cancel</button>
+                <button class="btn btn-primary" onclick="submitAdminReview()">Submit Decision</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Vendor Options Modal -->
+    <div class="modal" id="vendor-options-modal">
+        <div class="modal-content" style="max-width: 960px;">
+            <div class="modal-header">
+                <h2>Submit Vendor Options</h2>
+                <button class="modal-close" onclick="closeModal('vendor-options-modal')">&times;</button>
+            </div>
+            <div class="modal-body" id="vendor-options-content"></div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('vendor-options-modal')">Cancel</button>
+                <button class="btn btn-primary" onclick="submitVendorOptions()">Submit Vendors</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Select Vendor Modal -->
+    <div class="modal" id="select-vendor-modal">
+        <div class="modal-content" style="max-width: 840px;">
+            <div class="modal-header">
+                <h2>Select Vendor &amp; Create PO</h2>
+                <button class="modal-close" onclick="closeModal('select-vendor-modal')">&times;</button>
+            </div>
+            <div class="modal-body" id="select-vendor-content"></div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('select-vendor-modal')">Cancel</button>
+                <button class="btn btn-primary" onclick="submitVendorSelection()">Create Purchase Order</button>
+            </div>
+        </div>
     </div>
 
     <!-- PO Details Modal -->
