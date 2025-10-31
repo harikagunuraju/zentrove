@@ -79,7 +79,7 @@ po-tracking-system/
 - [x] Create purchase orders
 - [x] Add multiple items to PO
 - [x] View own POs only
-- [x] See PO status (Pending/Approved/Rejected/On Hold)
+- [x] See PO status (Pending/Approved/Rejected/Hold)
 - [x] View delivery status on approved POs
 - [x] Dashboard with personal statistics
 
@@ -94,14 +94,14 @@ po-tracking-system/
 #### Finance Role
 - [x] View approved POs only
 - [x] Update payment status
-- [x] Track: Not Paid/Pending/Paid
+- [x] Track: Not Paid/Partially Paid/Paid
 - [x] Add payment notes
 - [x] Payment-focused dashboard
 
 #### Stores Role
 - [x] View approved POs only
 - [x] Update delivery status
-- [x] Track: Not Delivered/Partially Delivered/Delivered
+- [x] Track: Not Received/Partially Received/Received Delivery
 - [x] Add delivery notes
 - [x] Delivery-focused dashboard
 
@@ -134,17 +134,17 @@ po-tracking-system/
 ✅ Head of Department reviews PO
     ├── Approved → moves to Finance
     ├── Rejected → end
-    └── On Hold → paused
+    └── Hold → paused
     ↓
 ✅ Finance updates payment (only approved POs)
     ├── Not Paid
-    ├── Pending
+    ├── Partially Paid
     └── Paid
     ↓
 ✅ Stores updates delivery (only approved POs)
-    ├── Not Delivered
-    ├── Partially Delivered
-    └── Delivered (complete)
+    ├── Not Received
+    ├── Partially Received
+    └── Received Delivery (complete)
 ```
 
 ### ✅ User Interface

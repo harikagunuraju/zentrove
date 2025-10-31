@@ -42,14 +42,14 @@ router.get('/stats', requireAuth, async (req, res) => {
                 [orgId, userId, 'Rejected']
             );
             const [onHold] = await db.query(
-                'SELECT COUNT(*) as count FROM purchase_orders WHERE org_id = ? AND created_by_user_id = ? AND status = ?',
-                [orgId, userId, 'On Hold']
+                'SELECT COUNT(*) as count FROM purchase_orders WHERE org_id = ? AND created_by_user_id = ? AND status IN (?, ?)',
+                [orgId, userId, 'Hold', 'On Hold']
             );
 
             stats.pending = pending[0].count;
             stats.approved = approved[0].count;
             stats.rejected = rejected[0].count;
-            stats.onHold = onHold[0].count;
+            stats.hold = onHold[0].count;
 
         } else if (role === 'Head of Department' || role === 'Admin') {
             const [pending] = await db.query(
@@ -65,14 +65,14 @@ router.get('/stats', requireAuth, async (req, res) => {
                 [orgId, 'Rejected']
             );
             const [onHold] = await db.query(
-                'SELECT COUNT(*) as count FROM purchase_orders WHERE org_id = ? AND status = ?',
-                [orgId, 'On Hold']
+                'SELECT COUNT(*) as count FROM purchase_orders WHERE org_id = ? AND status IN (?, ?)',
+                [orgId, 'Hold', 'On Hold']
             );
 
             stats.pending = pending[0].count;
             stats.approved = approved[0].count;
             stats.rejected = rejected[0].count;
-            stats.onHold = onHold[0].count;
+            stats.hold = onHold[0].count;
 
         } else if (role === 'Finance') {
             const [notPaid] = await db.query(
@@ -93,22 +93,22 @@ router.get('/stats', requireAuth, async (req, res) => {
             stats.paid = paid[0].count;
 
         } else if (role === 'Stores') {
-            const [notDelivered] = await db.query(
-                'SELECT COUNT(*) as count FROM purchase_orders WHERE org_id = ? AND status = ? AND delivery_status = ?',
-                [orgId, 'Approved', 'Not Delivered']
+            const [notReceived] = await db.query(
+                'SELECT COUNT(*) as count FROM purchase_orders WHERE org_id = ? AND status = ? AND delivery_status IN (?, ?)',
+                [orgId, 'Approved', 'Not Received', 'Not Delivered']
             );
-            const [partiallyDelivered] = await db.query(
-                'SELECT COUNT(*) as count FROM purchase_orders WHERE org_id = ? AND status = ? AND delivery_status = ?',
-                [orgId, 'Approved', 'Partially Delivered']
+            const [partiallyReceived] = await db.query(
+                'SELECT COUNT(*) as count FROM purchase_orders WHERE org_id = ? AND status = ? AND delivery_status IN (?, ?)',
+                [orgId, 'Approved', 'Partially Received', 'Partially Delivered']
             );
-            const [delivered] = await db.query(
-                'SELECT COUNT(*) as count FROM purchase_orders WHERE org_id = ? AND status = ? AND delivery_status = ?',
-                [orgId, 'Approved', 'Delivered']
+            const [receivedDelivery] = await db.query(
+                'SELECT COUNT(*) as count FROM purchase_orders WHERE org_id = ? AND status = ? AND delivery_status IN (?, ?)',
+                [orgId, 'Approved', 'Received Delivery', 'Delivered']
             );
 
-            stats.notDelivered = notDelivered[0].count;
-            stats.partiallyDelivered = partiallyDelivered[0].count;
-            stats.delivered = delivered[0].count;
+            stats.notReceived = notReceived[0].count;
+            stats.partiallyReceived = partiallyReceived[0].count;
+            stats.receivedDelivery = receivedDelivery[0].count;
         }
 
         // Total amount
