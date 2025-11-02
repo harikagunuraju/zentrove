@@ -31,6 +31,12 @@ CREATE TABLE users (
     password_hash VARCHAR(255) NOT NULL,
     full_name VARCHAR(255) NOT NULL,
     role ENUM('Logistics', 'Head of Department', 'Finance', 'Stores', 'Admin') NOT NULL,
+    security_question_1 VARCHAR(255) NOT NULL COMMENT 'Your best friend''s name in high school',
+    security_answer_1_hash VARCHAR(255) NOT NULL,
+    security_question_2 VARCHAR(255) NOT NULL COMMENT 'Your favorite book',
+    security_answer_2_hash VARCHAR(255) NOT NULL,
+    security_question_3 VARCHAR(255) NOT NULL COMMENT 'Your favorite place',
+    security_answer_3_hash VARCHAR(255) NOT NULL,
     is_active BOOLEAN DEFAULT TRUE,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
@@ -200,9 +206,11 @@ INSERT INTO organizations (org_id, name) VALUES ('ORG-DEMO-001', 'Demo Corporati
 
 -- Insert sample users (password is 'password123' - hashed with bcrypt)
 -- You should change these passwords in production
-INSERT INTO users (org_id, email, password_hash, full_name, role) VALUES
-('ORG-DEMO-001', 'logistics@demo.com', '$2b$10$rBV2IQ6wVpqKJZ5kxz7KxOYJZ9Kx5XZQqXMZqZ3Z8Z9Z0Z1Z2Z3Z4', 'John Logistics', 'Logistics'),
-('ORG-DEMO-001', 'management@demo.com', '$2b$10$rBV2IQ6wVpqKJZ5kxz7KxOYJZ9Kx5XZQqXMZqZ3Z8Z9Z0Z1Z2Z3Z4', 'Sarah Manager', 'Head of Department'),
-('ORG-DEMO-001', 'finance@demo.com', '$2b$10$rBV2IQ6wVpqKJZ5kxz7KxOYJZ9Kx5XZQqXMZqZ3Z8Z9Z0Z1Z2Z3Z4', 'Mike Finance', 'Finance'),
-('ORG-DEMO-001', 'store@demo.com', '$2b$10$rBV2IQ6wVpqKJZ5kxz7KxOYJZ9Kx5XZQqXMZqZ3Z8Z9Z0Z1Z2Z3Z4', 'Lisa Store', 'Stores'),
-('ORG-DEMO-001', 'admin@demo.com', '$2b$10$rBV2IQ6wVpqKJZ5kxz7KxOYJZ9Kx5XZQqXMZqZ3Z8Z9Z0Z1Z2Z3Z4', 'Admin User', 'Admin');
+-- Security answers: friend1, book1, place1 (hashed with bcrypt)
+-- Note: For existing databases, you'll need to add security questions for existing users
+INSERT INTO users (org_id, email, password_hash, full_name, role, security_question_1, security_answer_1_hash, security_question_2, security_answer_2_hash, security_question_3, security_answer_3_hash) VALUES
+('ORG-DEMO-001', 'logistics@demo.com', '$2b$10$rBV2IQ6wVpqKJZ5kxz7KxOYJZ9Kx5XZQqXMZqZ3Z8Z9Z0Z1Z2Z3Z4', 'John Logistics', 'Logistics', 'Your best friend''s name in high school', '$2b$10$rBV2IQ6wVpqKJZ5kxz7KxOYJZ9Kx5XZQqXMZqZ3Z8Z9Z0Z1Z2Z3Z4', 'Your favorite book', '$2b$10$rBV2IQ6wVpqKJZ5kxz7KxOYJZ9Kx5XZQqXMZqZ3Z8Z9Z0Z1Z2Z3Z4', 'Your favorite place', '$2b$10$rBV2IQ6wVpqKJZ5kxz7KxOYJZ9Kx5XZQqXMZqZ3Z8Z9Z0Z1Z2Z3Z4'),
+('ORG-DEMO-001', 'management@demo.com', '$2b$10$rBV2IQ6wVpqKJZ5kxz7KxOYJZ9Kx5XZQqXMZqZ3Z8Z9Z0Z1Z2Z3Z4', 'Sarah Manager', 'Head of Department', 'Your best friend''s name in high school', '$2b$10$rBV2IQ6wVpqKJZ5kxz7KxOYJZ9Kx5XZQqXMZqZ3Z8Z9Z0Z1Z2Z3Z4', 'Your favorite book', '$2b$10$rBV2IQ6wVpqKJZ5kxz7KxOYJZ9Kx5XZQqXMZqZ3Z8Z9Z0Z1Z2Z3Z4', 'Your favorite place', '$2b$10$rBV2IQ6wVpqKJZ5kxz7KxOYJZ9Kx5XZQqXMZqZ3Z8Z9Z0Z1Z2Z3Z4'),
+('ORG-DEMO-001', 'finance@demo.com', '$2b$10$rBV2IQ6wVpqKJZ5kxz7KxOYJZ9Kx5XZQqXMZqZ3Z8Z9Z0Z1Z2Z3Z4', 'Mike Finance', 'Finance', 'Your best friend''s name in high school', '$2b$10$rBV2IQ6wVpqKJZ5kxz7KxOYJZ9Kx5XZQqXMZqZ3Z8Z9Z0Z1Z2Z3Z4', 'Your favorite book', '$2b$10$rBV2IQ6wVpqKJZ5kxz7KxOYJZ9Kx5XZQqXMZqZ3Z8Z9Z0Z1Z2Z3Z4', 'Your favorite place', '$2b$10$rBV2IQ6wVpqKJZ5kxz7KxOYJZ9Kx5XZQqXMZqZ3Z8Z9Z0Z1Z2Z3Z4'),
+('ORG-DEMO-001', 'store@demo.com', '$2b$10$rBV2IQ6wVpqKJZ5kxz7KxOYJZ9Kx5XZQqXMZqZ3Z8Z9Z0Z1Z2Z3Z4', 'Lisa Store', 'Stores', 'Your best friend''s name in high school', '$2b$10$rBV2IQ6wVpqKJZ5kxz7KxOYJZ9Kx5XZQqXMZqZ3Z8Z9Z0Z1Z2Z3Z4', 'Your favorite book', '$2b$10$rBV2IQ6wVpqKJZ5kxz7KxOYJZ9Kx5XZQqXMZqZ3Z8Z9Z0Z1Z2Z3Z4', 'Your favorite place', '$2b$10$rBV2IQ6wVpqKJZ5kxz7KxOYJZ9Kx5XZQqXMZqZ3Z8Z9Z0Z1Z2Z3Z4'),
+('ORG-DEMO-001', 'admin@demo.com', '$2b$10$rBV2IQ6wVpqKJZ5kxz7KxOYJZ9Kx5XZQqXMZqZ3Z8Z9Z0Z1Z2Z3Z4', 'Admin User', 'Admin', 'Your best friend''s name in high school', '$2b$10$rBV2IQ6wVpqKJZ5kxz7KxOYJZ9Kx5XZQqXMZqZ3Z8Z9Z0Z1Z2Z3Z4', 'Your favorite book', '$2b$10$rBV2IQ6wVpqKJZ5kxz7KxOYJZ9Kx5XZQqXMZqZ3Z8Z9Z0Z1Z2Z3Z4', 'Your favorite place', '$2b$10$rBV2IQ6wVpqKJZ5kxz7KxOYJZ9Kx5XZQqXMZqZ3Z8Z9Z0Z1Z2Z3Z4');

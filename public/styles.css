@@ -802,6 +802,56 @@ td {
     color: var(--color-navy);
 }
 
+/* Responsive adjustments for small / short screens */
+@media (max-width: 900px) {
+    .auth-container {
+        grid-template-columns: 1fr; /* stack brand + card vertically */
+        width: min(880px, 96vw);
+        border-radius: 16px;
+    }
+
+    .auth-brand-panel {
+        padding: 28px 20px;
+        order: 0;
+    }
+
+    .auth-card {
+        padding: 28px 20px;
+    }
+
+    .auth-tagline { max-width: 40ch; }
+
+    .auth-brand-panel, .auth-card { min-width: 0; }
+}
+
+/* When viewport height is small, allow the auth container to scroll and align to top */
+@media (max-height: 720px) {
+    .auth-body {
+        align-items: flex-start;
+        padding: 20px 12px;
+    }
+
+    .auth-container {
+        max-height: calc(100vh - 40px);
+        overflow: auto;
+    }
+
+    /* Slightly reduce heading sizes to avoid excessive vertical length */
+    .auth-brand-panel h1, .auth-header h1 { font-size: 1.6rem; }
+    .auth-brand-panel { padding: 20px 16px; }
+    .auth-card { padding: 20px 16px; }
+}
+
+/* Tighter layout on very small phones */
+@media (max-width: 420px) {
+    .auth-container { width: 96vw; }
+    .auth-brand-panel { display: none; } /* hide brand panel to conserve space on very small screens */
+    .auth-card { padding: 18px 14px; }
+    .auth-header h1 { font-size: 1.4rem; }
+    .auth-subtitle { max-width: 100%; }
+    .btn { width: 100%; }
+}
+
 tbody tr {
     transition: var(--transition);
 }

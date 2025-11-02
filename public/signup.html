@@ -83,6 +83,26 @@
                     </select>
                 </div>
 
+                <div style="margin-top: 24px; padding-top: 24px; border-top: 1px solid var(--color-border);">
+                    <h3 style="font-family: var(--font-heading); font-size: 1.2rem; color: var(--color-navy); margin-bottom: 18px;">Security Questions</h3>
+                    <p style="font-size: 0.9rem; color: var(--color-muted); margin-bottom: 20px;">Please answer these security questions. They will be used to verify your identity if you forget your password.</p>
+                    
+                    <div class="form-group">
+                        <label for="securityAnswer1">Your best friend's name in high school</label>
+                        <input type="text" id="securityAnswer1" name="securityAnswer1" required placeholder="Enter your answer">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="securityAnswer2">Your favorite book</label>
+                        <input type="text" id="securityAnswer2" name="securityAnswer2" required placeholder="Enter your answer">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="securityAnswer3">Your favorite place</label>
+                        <input type="text" id="securityAnswer3" name="securityAnswer3" required placeholder="Enter your answer">
+                    </div>
+                </div>
+
                 <button type="submit" class="btn btn-primary">Create Account</button>
             </form>
 
@@ -173,13 +193,19 @@
             const email = document.getElementById('email').value;
             const password = document.getElementById('password').value;
             const role = document.getElementById('role').value;
+            const securityAnswer1 = document.getElementById('securityAnswer1').value;
+            const securityAnswer2 = document.getElementById('securityAnswer2').value;
+            const securityAnswer3 = document.getElementById('securityAnswer3').value;
 
             const payload = {
                 fullName,
                 email,
                 password,
                 role,
-                signupType
+                signupType,
+                securityAnswer1,
+                securityAnswer2,
+                securityAnswer3
             };
 
             if (signupType === 'new') {
